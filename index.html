@@ -507,6 +507,7 @@ bs.onclick=function(){
 var SA=[],SDUP=0,SERR=[],SLOADED=false,ANAL="";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sdate(s,ord){var m=String(s||"").trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(!m)return null;var a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;var mo=ord==="dm"?b:a,d=ord==="dm"?a:b;if(mo<1||mo>12||d<1||d>31)return null;return y+"-"+p2(mo)+"-"+p2(d)}
+function catNorm(c){c=String(c||"").trim();return /^(hp|handphone|ponsel|smart\s*-?\s*phones?)(\s*\/\s*(hp|handphone|ponsel|smart\s*-?\s*phones?))*$/i.test(c)?"Smartphone":c}
 function parseSales(text,cro){
  var rows=parseCSV(text).filter(function(r){return r.join("").trim()}),h=(rows.shift()||[]).map(function(x){return x.trim().toLowerCase()});
  function ix(a){for(var i=0;i<h.length;i++)if(a.indexOf(h[i])>-1)return i;return-1}
@@ -515,7 +516,7 @@ function parseSales(text,cro){
  var ord="md";rows.forEach(function(r){var m=String(r[I.d]||"").match(/^(\d{1,2})[\/.-](\d{1,2})/);if(m&&+m[1]>12)ord="dm"});
  var out=[];rows.forEach(function(r){var dt=sdate(r[I.d],ord);if(!dt)return;var g=function(i){return i<0?"":(r[i]||"").trim()},ntf=I.n>=0?num(r[I.n]):0,otr=I.o>=0?num(r[I.o]):0;if(!(ntf>0||otr>0))return;
   var pr=g(I.pr).split("."),dl=g(I.dl).split("_");
-  out.push({cro:cro,date:dt,mon:dt.slice(0,7),k:g(I.k),cust:g(I.c),st:g(I.s).toUpperCase(),ntf:ntf||otr,otr:otr||ntf,promo:g(I.p).replace(/^\d+%\s*-\s*/,"").replace(/\s*-\s*none$/i,"")||"Tanpa promo",type:g(I.t)||"Lainnya",brand:pr[0]||"-",cat:pr[1]||"-",dealer:g(I.dl)||"-",dg:dl[0]||"-",dout:dl.slice(2).join("_")})});
+  out.push({cro:cro,date:dt,mon:dt.slice(0,7),k:g(I.k),cust:g(I.c),st:g(I.s).toUpperCase(),ntf:ntf||otr,otr:otr||ntf,promo:g(I.p).replace(/^\d+%\s*-\s*/,"").replace(/\s*-\s*none$/i,"")||"Tanpa promo",type:g(I.t)||"Lainnya",brand:pr[0]||"-",cat:catNorm(pr[1]||"-"),dealer:g(I.dl)||"-",dg:dl[0]||"-",dout:dl.slice(2).join("_")})});
  return out}
 function add(o,k,r){var x=o[k]||(o[k]={n:0,ntf:0});x.n++;x.ntf+=r.ntf}
 function metr(rs){var m={n:rs.length,ntf:0,otr:0,nw:0,ro:0,pro:{},typ:{},cat:{},br:{},dl:{},perDay:{},sw:0},by={};

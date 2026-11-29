@@ -1,4 +1,3 @@
-window.CRO_CONFIG={sheetUrl:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSGa1lka6dhgLhbq9w55Frdx1BzOMbZOwNXXOR_1D1T8OIHnKepq1DzzaYAMEU50jDCdc6c0YXrqJes/pub?output=csv",refreshSeconds:60,prefix:"Rp "};
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -114,6 +113,42 @@ select{font:600 13px var(--font);background:var(--card);color:var(--ink);border:
 .ic .tg{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}.ic h4{margin:2px 0 6px;font-size:14px}
 .ic p{margin:0;font-size:13px;line-height:1.45}.ic .sa{background:var(--bg);border-radius:8px;padding:7px 9px;margin-top:8px}
 .sim label{display:block;font-size:13px;margin:8px 0}.sim input[type=range]{width:100%;accent-color:var(--acc)}.simo{font-weight:700;padding:10px 12px;border-radius:10px;background:var(--bg)}
+
+/* ===== Analisa v9: rapi & seamless ===== */
+.ana{gap:18px;animation:anaIn .35s ease both}
+@keyframes anaIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#aBody{display:grid;gap:22px;min-height:360px;align-content:start}
+#aBody>*{animation:anaIn .4s ease both}
+#aBody>*:nth-child(2){animation-delay:.04s}#aBody>*:nth-child(3){animation-delay:.08s}#aBody>*:nth-child(4){animation-delay:.12s}#aBody>*:nth-child(5){animation-delay:.16s}
+.atool{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin:0 0 -4px;border-bottom:1px solid var(--line)}
+.atool select{min-width:150px}
+.atool #aStat{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px!important;font-size:12px;max-width:100%}
+.card.pd{padding:16px 18px}.atool #aStat:empty{display:none}
+.as{display:grid;gap:12px}
+.sh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sh h3{margin:0;font-size:16px;letter-spacing:-.2px}.sh span{color:var(--mute);font-size:12px}
+.akpi{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card.kp{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.kp .ki{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.kp .kl{text-transform:uppercase;letter-spacing:.4px;font-size:10.5px;font-weight:700}
+.kp b{font-size:21px;margin:1px 0 2px;line-height:1.2}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;gap:12px}
+.pcard .ct{margin:0;font-size:14px}
+.pie{gap:16px;flex-wrap:wrap;justify-content:center}
+.pie svg{width:160px;height:160px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.12))}
+.pie .sl{stroke:var(--card);stroke-width:1.2;stroke-linejoin:round;transform-origin:60px 60px;transition:transform .2s ease,opacity .2s ease;cursor:pointer}
+.pie.hv .sl{opacity:.3}.pie.hv .sl.hl{opacity:1;transform:scale(1.045)}
+.pie .pl{min-width:170px;display:grid;gap:2px}
+.lg{padding:5px 8px;border-radius:8px;grid-template-columns:12px minmax(0,1fr) auto;margin:0;cursor:default;transition:background .15s}
+.lg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg.hl{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.lg b{font-size:12px}
+.ic{transition:transform .15s,box-shadow .15s}.ic:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.sk{height:120px;border-radius:16px;background:linear-gradient(90deg,var(--card) 25%,color-mix(in srgb,var(--line) 70%,var(--card)) 50%,var(--card) 75%);background-size:200% 100%;animation:shim 1.2s infinite linear;border:1px solid var(--line)}
+@keyframes shim{to{background-position:-200% 0}}
+@media (max-width:600px){.atool #aStat{margin-left:0;width:100%}.atool select{flex:1;min-width:0}.pie svg{width:140px;height:140px}.cd{min-height:46px}}
+@media (prefers-reduced-motion:reduce){.ana,#aBody>*,.sk{animation:none}.pie .sl{transition:none}}
 </style>
 </head>
 <body>
@@ -469,7 +504,7 @@ bs.onclick=function(){
  sim=setInterval(function(){if(!data.length)return;var d=data[Math.floor(Math.random()*data.length)];
   d.actual=Math.round((d.actual+d.target*(.02+Math.random()*.08))*10)/10;update()},1100)};
 /*ANA-START*/
-var SA=[],SDUP=0,SERR=[],SLOADED=false;
+var SA=[],SDUP=0,SERR=[],SLOADED=false,ANAL="";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sdate(s,ord){var m=String(s||"").trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(!m)return null;var a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;var mo=ord==="dm"?b:a,d=ord==="dm"?a:b;if(mo<1||mo>12||d<1||d>31)return null;return y+"-"+p2(mo)+"-"+p2(d)}
 function parseSales(text,cro){
@@ -506,12 +541,17 @@ function anaTarget(cro,mon){
 function workdays(){var n=new Date(),y=n.getFullYear(),mo=n.getMonth(),last=new Date(y,mo+1,0).getDate(),W=0,E=0,L=0;for(var i=1;i<=last;i++){if(!new Date(y,mo,i).getDay())continue;W++;if(i<=n.getDate())E++;else L++}return{W:W,E:E,L:L}}
 function byAvg(o){return Object.keys(o).map(function(k){return{k:k,n:o[k].n,a:o[k].ntf/o[k].n}}).sort(function(a,b){return b.a-a.a})}
 function topKey(o){return Object.keys(o).sort(function(a,b){return o[b].n-o[a].n})[0]}
-function pie(o,total,lim,lab){var ks=Object.keys(o).sort(function(a,b){return o[b].n-o[a].n});if(lim&&ks.length>lim){var oo={},rn=0,rt=0;ks.slice(0,lim).forEach(function(k){oo[k]=o[k]});ks.slice(lim).forEach(function(k){rn+=o[k].n;rt+=o[k].ntf});oo["Lainnya ("+(ks.length-lim)+")"]={n:rn,ntf:rt};o=oo;ks=Object.keys(oo)}var R=30,C=2*Math.PI*R,off=0,arcs="",txt="",leg="";
- ks.forEach(function(k,i){var x=o[k],f=x.n/total,len=f*C,c=COLORS[i%COLORS.length],ang=(off+len/2)/C*2*Math.PI-Math.PI/2;
-  arcs+='<circle r="'+R+'" cx="60" cy="60" fill="none" stroke="'+c+'" stroke-width="60" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"><title>'+esc(k)+': '+x.n+' booking ('+Math.round(f*100)+'%) · NTF '+fmt(x.ntf)+'</title></circle>';
-  if(f>=.08)txt+='<text x="'+(60+36*Math.cos(ang)).toFixed(1)+'" y="'+(63+36*Math.sin(ang)).toFixed(1)+'" text-anchor="middle" style="font:700 9px var(--font);fill:#fff">'+Math.round(f*100)+'%</text>';
-  off+=len;leg+='<div class="lg"><i style="background:'+c+'"></i><span title="'+esc(k)+'">'+esc(lab?lab(k):k)+'</span><b>'+x.n+' · '+Math.round(f*100)+'%</b><small>NTF '+sh(x.ntf)+'</small></div>'});
- return'<div class="pie"><svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="Diagram lingkaran type barang">'+arcs+txt+'</svg><div class="pl">'+leg+'</div></div>'}
+function pie(o,total,lim,lab){var ks=Object.keys(o).sort(function(a,b){return o[b].n-o[a].n});
+ if(lim&&ks.length>lim){var oo={},rn=0,rt=0;ks.slice(0,lim).forEach(function(k){oo[k]=o[k]});ks.slice(lim).forEach(function(k){rn+=o[k].n;rt+=o[k].ntf});oo["Lainnya ("+(ks.length-lim)+")"]={n:rn,ntf:rt};o=oo;ks=Object.keys(oo)}
+ if(!ks.length||!total)return'<div class="hint" style="padding:0">Belum ada data.</div>';
+ var R=56,a0=-Math.PI/2,arcs="",txt="",leg="";
+ function P(a){return(60+R*Math.cos(a)).toFixed(2)+" "+(60+R*Math.sin(a)).toFixed(2)}
+ ks.forEach(function(k,i){var x=o[k],f=x.n/total,a1=a0+f*2*Math.PI,c=COLORS[i%COLORS.length],tip='<title>'+esc(k)+': '+x.n+' booking ('+Math.round(f*100)+'%) · NTF '+fmt(x.ntf)+'</title>';
+  if(f>=.9995)arcs+='<circle class="sl" data-i="'+i+'" cx="60" cy="60" r="'+R+'" fill="'+c+'">'+tip+'</circle>';
+  else arcs+='<path class="sl" data-i="'+i+'" d="M60 60L'+P(a0)+'A'+R+' '+R+' 0 '+(f>.5?1:0)+' 1 '+P(a1)+'Z" fill="'+c+'">'+tip+'</path>';
+  if(f>=.07){var am=(a0+a1)/2,r2=f>=.999?0:R*.64;txt+='<text x="'+(60+r2*Math.cos(am)).toFixed(1)+'" y="'+(63+r2*Math.sin(am)).toFixed(1)+'" text-anchor="middle" style="font:700 8.5px var(--font);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:1.6px;pointer-events:none">'+Math.round(f*100)+'%</text>'}
+  leg+='<div class="lg" data-i="'+i+'"><i style="background:'+c+'"></i><span title="'+esc(k)+'">'+esc(lab?lab(k):k)+'</span><b>'+x.n+' · '+Math.round(f*100)+'%</b><small>NTF '+sh(x.ntf)+'</small></div>';a0=a1});
+ return'<div class="pie"><svg viewBox="0 0 120 120" role="img" aria-label="Diagram lingkaran">'+arcs+txt+'</svg><div class="pl">'+leg+'</div></div>'}
 function calendar(rs,mon,dk){
  var y=+mon.slice(0,4),mo=+mon.slice(5,7)-1,last=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+6)%7,now=new Date(),tk=now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate()),hol=(CONFIG.sales&&CONFIG.sales.holidays)||[],ag={};
  rs.forEach(function(r){var a=ag[r.date]||(ag[r.date]={n:0,ntf:0,dl:{}});a.n++;a.ntf+=r.ntf;a.dl[r.dealer]=1});
@@ -590,24 +630,31 @@ function anaRender(){
  if(pm){newD=dk.filter(function(k){return!pm.dl[k]});lostD=Object.keys(pm.dl).filter(function(k){return!m.dl[k]})}
  function nm(a){return a.slice(0,3).map(dlab).map(esc).join(", ")+(a.length>3?" +"+(a.length-3):"")}
  var cal=calendar(rs,mon,dk),INS=anaInsights(rs,m,pm,cro,mon,dk,newD,lostD,cal);
- body.innerHTML='<div class="akpi">'
- +'<div class="card"><small>Total booking · '+esc(mlabel(mon))+'</small><b>'+m.n+' booking</b><small>NTF '+fmt(m.ntf)+'</small>'+dt(m.n,pm?pm.n:0)+'</div>'
- +'<div class="card"><small>Average / Basket Size Closing</small><b>'+fmt(m.avg)+'</b><small>NTF per booking · rata-rata OTR '+fmt(m.avgO)+'</small>'+dt(m.avg,pm?pm.avg:0)+'</div>'
- +'<div class="card"><small>Status pelanggan</small><b>NEW '+m.nw+' · RO '+m.ro+'</b><small>RO = '+Math.round(m.n?m.ro/m.n*100:0)+'% dari booking</small></div>'
- +'<div class="card"><small>Mobilitas dealer</small><b>'+dk.length+' dealer</b><small>'+Object.keys(outs).length+' outlet · '+m.sw+' perpindahan · '+days.length+' hari aktif</small></div></div>'
- +'<div class="asec"><div class="card"><h3>🏷️ Promo yang Dipakai</h3>'+pie(m.pro,m.n,6)+'</div>'
- +'<div class="card"><h3>📦 Type Barang yang Dibooking</h3>'+pie(m.typ,m.n)+'<h4>Kategori barang</h4>'+pie(m.cat,m.n,6)+'<h4>Brand</h4>'+pie(m.br,m.n,6)+'</div></div>'
- +'<div class="card" style="padding:14px 16px"><h3 style="margin:0 0 10px;font-size:15px">🛵 Mobilitas Dealer</h3><div class="mob"><div><h4>Booking per dealer</h4>'+pie(m.dl,m.n,8,dlab)
- +(pm?'<h4 style="margin-top:14px">Dibanding '+esc(PL)+'</h4><div class="hint" style="padding:0">Dealer baru: '+(newD.length?nm(newD):"tidak ada")+'<br>Tidak ada booking lagi: '+(lostD.length?nm(lostD):"tidak ada")+'</div>':'')+'</div>'
- +'<div><h4>Kalender produktivitas · '+esc(mlabel(mon))+'</h4><div class="cal">'+cal.html+'</div>'
- +'<div class="lgd"><span><i style="background:color-mix(in srgb,#2a9d8f 35%,var(--card))"></i>Produktif (jumlah booking, titik = dealer)</span><span><i style="background:repeating-linear-gradient(135deg,#e5484d66 0 3px,transparent 3px 6px);border:1px dashed #e5484d"></i>Non-produktif</span><span><i style="background:var(--line)"></i>Minggu/libur</span></div>'
- +'<div class="hint" style="padding:0">Non-produktif: <b>'+cal.np+'</b> dari <b>'+cal.wk+'</b> hari kerja'+(cal.wk?' ('+Math.round(cal.np/cal.wk*100)+'%)':'')+(cal.best.n>=2?'. Jeda terpanjang '+cal.best.n+' hari (tgl '+cal.best.from+'–'+cal.best.to+')':'')+(cro==="*"?'. Mode Semua CRO: hari dianggap produktif jika ada booking dari CRO mana pun.':'.')+'</div></div></div></div>'
- +INS.prog+'<h3 style="margin:4px 0 0;font-size:16px">💡 Insight &amp; Saran Perbaikan</h3><div class="icards">'+INS.cards+'</div>'
- +'<div class="hint" style="padding:0">Booking dihitung per No Kontrak unik; nilai booking = NTF. Tampilan v8 (semua diagram berbentuk lingkaran).'+(SDUP?" "+SDUP+" baris duplikat diabaikan.":"")+'</div>';
+ function kp(ic,lab,val,sub,ex){return'<div class="card kp"><span class="ki">'+ic+'</span><div><small class="kl">'+lab+'</small><b>'+val+'</b><small>'+sub+'</small>'+(ex||"")+'</div></div>'}
+ function sec(t,s,inner){return'<section class="as"><div class="sh"><h3>'+t+'</h3>'+(s?'<span>'+s+'</span>':'')+'</div>'+inner+'</section>'}
+ function pc(t,o,lim,lab){return'<div class="card pd pcard"><h4 class="ct">'+t+'</h4>'+pie(o,m.n,lim,lab)+'</div>'}
+ var H='<div class="akpi">'
+ +kp("🧾","Total booking · "+esc(mlabel(mon)),m.n+" booking","NTF "+fmt(m.ntf),dt(m.n,pm?pm.n:0))
+ +kp("🛒","Basket size closing",fmt(m.avg),"NTF per booking · rata-rata OTR "+fmt(m.avgO),dt(m.avg,pm?pm.avg:0))
+ +kp("👥","Status pelanggan","NEW "+m.nw+" · RO "+m.ro,"RO = "+Math.round(m.n?m.ro/m.n*100:0)+"% dari booking")
+ +kp("🛵","Mobilitas dealer",dk.length+" dealer",Object.keys(outs).length+" outlet · "+m.sw+" perpindahan · "+days.length+" hari aktif")
+ +'</div>'
+ +INS.prog
+ +sec("Komposisi Booking","Diagram lingkaran · berdasarkan jumlah booking · arahkan kursor ke irisan/legenda",'<div class="cgrid">'+pc("📦 Type Barang",m.typ,8)+pc("🏷️ Promo yang Dipakai",m.pro,6)+pc("🗂️ Kategori Barang",m.cat,6)+pc("🏭 Brand",m.br,6)+'</div>')
+ +sec("Mobilitas Dealer","Sebaran booking &amp; produktivitas harian",'<div class="card pd"><div class="mob"><div><h4>Booking per dealer</h4>'+pie(m.dl,m.n,8,dlab)
+  +(pm?'<h4 style="margin-top:14px">Dibanding '+esc(PL)+'</h4><div class="hint" style="padding:0">Dealer baru: '+(newD.length?nm(newD):"tidak ada")+'<br>Tidak ada booking lagi: '+(lostD.length?nm(lostD):"tidak ada")+'</div>':'')+'</div>'
+  +'<div><h4>Kalender produktivitas · '+esc(mlabel(mon))+'</h4><div class="cal">'+cal.html+'</div>'
+  +'<div class="lgd"><span><i style="background:color-mix(in srgb,#2a9d8f 35%,var(--card))"></i>Produktif (jumlah booking, titik = dealer)</span><span><i style="background:repeating-linear-gradient(135deg,#e5484d66 0 3px,transparent 3px 6px);border:1px dashed #e5484d"></i>Non-produktif</span><span><i style="background:var(--line)"></i>Minggu/libur</span></div>'
+  +'<div class="hint" style="padding:0">Non-produktif: <b>'+cal.np+'</b> dari <b>'+cal.wk+'</b> hari kerja'+(cal.wk?' ('+Math.round(cal.np/cal.wk*100)+'%)':'')+(cal.best.n>=2?'. Jeda terpanjang '+cal.best.n+' hari (tgl '+cal.best.from+'–'+cal.best.to+')':'')+(cro==="*"?'. Mode Semua CRO: hari dianggap produktif jika ada booking dari CRO mana pun.':'.')+'</div></div></div></div>')
+ +sec("💡 Insight &amp; Saran Perbaikan",INS.texts.length+" temuan",'<div class="icards">'+INS.cards+'</div>')
+ +'<div class="hint" style="padding:0">Booking dihitung per No Kontrak unik; nilai booking = NTF. Tampilan v9.'+(SDUP?" "+SDUP+" baris duplikat diabaikan.":"")+'</div>';
+ var cf=body.firstChild&&body.firstChild.className==="akpi";
+ if(ANAL===H&&cf)return;
+ var sy=window.scrollY;body.innerHTML=H;ANAL=H;window.scrollTo(0,sy);
  anaSim(INS.sim)}
 function anaLoad(){var S=CONFIG.sales,st=document.getElementById("aStat");
  if(!S||!S.sheetId||!salesTabs().length){document.getElementById("aBody").innerHTML='<div class="card" style="padding:18px">Isi <code>sales</code> di CRO_CONFIG (sheetId dan tabs).</div>';return Promise.resolve()}
- st.textContent="Memuat…";SERR=[];
+ st.textContent="Memuat…";SERR=[];if(!SA.length)document.getElementById("aBody").innerHTML='<div class="sk"></div><div class="sk" style="height:220px"></div><div class="sk"></div>';
  return Promise.all(salesTabs().map(function(tab){var u=(S.tabUrls&&S.tabUrls[tab])||"https://docs.google.com/spreadsheets/d/"+S.sheetId+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent(tab);
   return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){return parseSales(t,tab)}).catch(function(e){SERR.push(tab+": "+e.message);return[]})}))
  .then(function(a){var seen={};SA=[];SDUP=0;[].concat.apply([],a).forEach(function(r){var k=r.cro+"|"+(r.k||r.cust+r.ntf+r.brand);if(seen[k]){SDUP++;return}seen[k]=1;SA.push(r)});
@@ -615,6 +662,9 @@ function anaLoad(){var S=CONFIG.sales,st=document.getElementById("aStat");
   st.textContent=SERR.length?"⚠️ Gagal: "+SERR.join("; ")+" (pastikan sheet dibagikan ke 'siapa saja yang memiliki link')":"✅ "+SA.length+" booking dari "+salesTabs().length+" CRO dimuat"})}
 function anaOpen(){if(!SLOADED)anaLoad();else anaRender()}
 document.getElementById("aCro").onchange=anaRender;document.getElementById("aMon").onchange=anaRender;document.getElementById("aReload").onclick=anaLoad;
+(function(){var ab=document.getElementById("aBody");function hl(e,on){var t=e.target.closest&&e.target.closest("[data-i]");if(!t)return;var p=t.closest(".pie");if(!p)return;var i=t.getAttribute("data-i");p.classList.toggle("hv",on);p.querySelectorAll("[data-i]").forEach(function(x){x.classList.toggle("hl",on&&x.getAttribute("data-i")===i)})}
+ab.addEventListener("mouseover",function(e){hl(e,true)});ab.addEventListener("mouseout",function(e){hl(e,false)});
+ab.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-i]");if(!t)return;var p=t.closest(".pie");if(!p)return;var was=t.classList.contains("hl")&&p.classList.contains("hv");hl(e,!was)})})();
 /*ANA-END*/
 refresh();setInterval(refresh,(CONFIG.refreshSeconds||60)*1000);
 </script>

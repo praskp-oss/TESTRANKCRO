@@ -123,7 +123,7 @@ select{font:600 13px var(--font);background:var(--card);color:var(--ink);border:
 .atool{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin:0 0 -4px;border-bottom:1px solid var(--line)}
 .atool select{min-width:150px}
 .atool #aStat{margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px!important;font-size:12px;max-width:100%}
-.card.pd{padding:16px 18px}.txbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.card.pd{padding:16px 18px}.nofx,.nofx *{animation:none!important}#txPanel,#txPanel *{transition:none!important}#txTbl{min-height:120px}.txbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .txbar label{display:grid;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--mute)}
 .txbar select{min-width:210px;text-transform:none;letter-spacing:0;font-weight:600;font-size:14px}
 .txsum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -650,7 +650,7 @@ function anaRender(){
  function nm(a){return a.slice(0,3).map(dlab).map(esc).join(", ")+(a.length>3?" +"+(a.length-3):"")}
  var cal=calendar(rs,mon,dk),INS=anaInsights(rs,m,pm,cro,mon,dk,newD,lostD,cal);
  function kp(ic,lab,val,sub,ex){return'<div class="card kp"><span class="ki">'+ic+'</span><div><small class="kl">'+lab+'</small><b>'+val+'</b><small>'+sub+'</small>'+(ex||"")+'</div></div>'}
- function sec(t,s,inner){return'<section class="as"><div class="sh"><h3>'+t+'</h3>'+(s?'<span>'+s+'</span>':'')+'</div>'+inner+'</section>'}
+ function sec(t,s,inner,cls){return'<section class="as'+(cls?' '+cls:'')+'"><div class="sh"><h3>'+t+'</h3>'+(s?'<span>'+s+'</span>':'')+'</div>'+inner+'</section>'}
  function pc(t,o,lim,lab){return'<div class="card pd pcard"><h4 class="ct">'+t+'</h4>'+pie(o,m.n,lim,lab)+'</div>'}
  var H='<div class="akpi">'
  +kp("🧾","Total booking · "+esc(mlabel(mon)),m.n+" booking","NTF "+fmt(m.ntf),dt(m.n,pm?pm.n:0))
@@ -660,7 +660,7 @@ function anaRender(){
  +'</div>'
  +INS.prog
  +sec("Komposisi Booking","Diagram lingkaran · berdasarkan jumlah booking · arahkan kursor ke irisan/legenda",'<div class="cgrid">'+pc("📦 Type Barang",m.typ,8)+pc("🏷️ Promo yang Dipakai",m.pro,6)+pc("🗂️ Kategori Barang",m.cat,6)+pc("🏭 Brand",m.br,6)+'</div>')
- +sec("Transaksi per Promo &amp; Type Barang","Filter berdasarkan promo dan type barang untuk melihat daftar booking",'<div class="card pd" id="txPanel"></div>')
+ +sec("Transaksi per Promo &amp; Type Barang","Filter berdasarkan promo dan type barang untuk melihat daftar booking",'<div class="card pd" id="txPanel"></div>',"nofx")
  +sec("Mobilitas Dealer","Sebaran booking &amp; produktivitas harian",'<div class="card pd"><div class="mob"><div><h4>Booking per dealer</h4>'+pie(m.dl,m.n,8,dlab)
   +(pm?'<h4 style="margin-top:14px">Dibanding '+esc(PL)+'</h4><div class="hint" style="padding:0">Dealer baru: '+(newD.length?nm(newD):"tidak ada")+'<br>Tidak ada booking lagi: '+(lostD.length?nm(lostD):"tidak ada")+'</div>':'')+'</div>'
   +'<div><h4>Kalender produktivitas · '+esc(mlabel(mon))+'</h4><div class="cal">'+cal.html+'</div>'
@@ -670,7 +670,7 @@ function anaRender(){
  +'<div class="hint" style="padding:0">Booking dihitung per No Kontrak unik; nilai booking = NTF. Tampilan v9.'+(SDUP?" "+SDUP+" baris duplikat diabaikan.":"")+'</div>';
  var cf=body.firstChild&&body.firstChild.className==="akpi";
  if(ANAL===H&&cf){txRender(rs,cro,mon);return}
- var sy=window.scrollY;body.innerHTML=H;ANAL=H;window.scrollTo(0,sy);txRender(rs,cro,mon);
+ var sy=window.scrollY,oldTx=document.getElementById("txPanel");body.innerHTML=H;ANAL=H;var nt=document.getElementById("txPanel");if(oldTx&&nt)nt.replaceWith(oldTx);window.scrollTo(0,sy);txRender(rs,cro,mon);
  anaSim(INS.sim)}
 function anaLoad(){var S=CONFIG.sales,st=document.getElementById("aStat");
  if(!S||!S.sheetId||!salesTabs().length){document.getElementById("aBody").innerHTML='<div class="card" style="padding:18px">Isi <code>sales</code> di CRO_CONFIG (sheetId dan tabs).</div>';return Promise.resolve()}
@@ -691,19 +691,23 @@ function txOpts(cnt,sel,allLabel,total){var ks=Object.keys(cnt).sort(function(a,
 function txRender(rs,cro,mon){var el=document.getElementById("txPanel");if(!el)return;TX.rs=rs;TX.cro=cro;TX.mon=mon;
  var allP=txCnt(rs,"promo"),allT=txCnt(rs,"type");if(TX.promo!=="*"&&!allP[TX.promo])TX.promo="*";if(TX.type!=="*"&&!allT[TX.type])TX.type="*";
  var byT=rs.filter(function(r){return TX.type==="*"||r.type===TX.type}),byP=rs.filter(function(r){return TX.promo==="*"||r.promo===TX.promo});
- var f=rs.filter(function(r){return(TX.promo==="*"||r.promo===TX.promo)&&(TX.type==="*"||r.type===TX.type)});
+ var f=byT.filter(function(r){return TX.promo==="*"||r.promo===TX.promo});
  f.sort(function(a,b){if(TX.sort==="ntf")return b.ntf-a.ntf;if(TX.sort==="old")return a.date<b.date?-1:a.date>b.date?1:0;return a.date<b.date?1:a.date>b.date?-1:0});
  var tn=0,nw=0,ro=0;f.forEach(function(r){tn+=r.ntf;if(r.st==="NEW")nw++;else if(r.st==="RO")ro++});
  var lim=TX.all?f.length:Math.min(f.length,50),showC=cro==="*";
- var h='<div class="txbar"><label>Promo<select id="txPromo" aria-label="Filter promo">'+txOpts(txCnt(byT,"promo"),TX.promo,"Semua promo",byT.length)+'</select></label>'
-  +'<label>Type Barang<select id="txType" aria-label="Filter type barang">'+txOpts(txCnt(byP,"type"),TX.type,"Semua type",byP.length)+'</select></label>'
-  +'<label>Urutkan<select id="txSort" aria-label="Urutkan transaksi"><option value="new"'+(TX.sort==="new"?" selected":"")+'>Terbaru</option><option value="old"'+(TX.sort==="old"?" selected":"")+'>Terlama</option><option value="ntf"'+(TX.sort==="ntf"?" selected":"")+'>NTF tertinggi</option></select></label></div>';
- h+='<div class="txsum"><span><b>'+f.length+'</b> booking</span><span>NTF <b>'+txm(tn)+'</b></span><span>Rata-rata <b>'+txm(f.length?tn/f.length:0)+'</b></span><span>NEW <b>'+nw+'</b> · RO <b>'+ro+'</b></span><span><b>'+Math.round(rs.length?f.length/rs.length*100:0)+'%</b> dari total booking</span></div>';
- if(!f.length)h+='<div class="hint" style="padding:6px 0">Belum ada transaksi.</div>';
- else{h+='<div class="tw"><table><thead><tr><th>Tanggal</th>'+(showC?'<th>CRO</th>':'')+'<th>No Kontrak</th><th>Customer</th><th>Status</th><th class="r">NTF</th><th>Type Barang</th><th>Promo</th><th>Brand</th><th>Dealer</th></tr></thead><tbody>'
+ if(!el.querySelector("#txPromo"))el.innerHTML='<div class="txbar"><label>Promo<select id="txPromo" aria-label="Filter promo"></select></label><label>Type Barang<select id="txType" aria-label="Filter type barang"></select></label>'
+  +'<label>Urutkan<select id="txSort" aria-label="Urutkan transaksi"><option value="new">Terbaru</option><option value="old">Terlama</option><option value="ntf">NTF tertinggi</option></select></label></div><div class="txsum" id="txSum"></div><div id="txTbl"></div>';
+ function put(node,html){if(node._h!==html){node.innerHTML=html;node._h=html}}
+ var sp=el.querySelector("#txPromo"),st=el.querySelector("#txType"),ss=el.querySelector("#txSort");
+ put(sp,txOpts(txCnt(byT,"promo"),TX.promo,"Semua promo",byT.length));put(st,txOpts(txCnt(byP,"type"),TX.type,"Semua type",byP.length));
+ sp.value=TX.promo;st.value=TX.type;ss.value=TX.sort;
+ put(el.querySelector("#txSum"),'<span><b>'+f.length+'</b> booking</span><span>NTF <b>'+txm(tn)+'</b></span><span>Rata-rata <b>'+txm(f.length?tn/f.length:0)+'</b></span><span>NEW <b>'+nw+'</b> · RO <b>'+ro+'</b></span><span><b>'+Math.round(rs.length?f.length/rs.length*100:0)+'%</b> dari total booking</span>');
+ var h="";
+ if(!f.length)h='<div class="hint" style="padding:6px 0">Belum ada transaksi.</div>';
+ else{h='<div class="tw"><table><thead><tr><th>Tanggal</th>'+(showC?'<th>CRO</th>':'')+'<th>No Kontrak</th><th>Customer</th><th>Status</th><th class="r">NTF</th><th>Type Barang</th><th>Promo</th><th>Brand</th><th>Dealer</th></tr></thead><tbody>'
   +f.slice(0,lim).map(function(r){return'<tr><td>'+esc(r.date.slice(8)+"/"+r.date.slice(5,7))+'</td>'+(showC?'<td>'+esc(r.cro)+'</td>':'')+'<td>'+esc(r.k||"-")+'</td><td class="tc" title="'+esc(r.cust)+'">'+esc(r.cust||"-")+'</td><td><span class="stp '+(r.st==="NEW"?"nw":"ro")+'">'+esc(r.st||"-")+'</span></td><td class="r"><b>'+txm(r.ntf)+'</b></td><td>'+esc(r.type)+'</td><td class="tc" title="'+esc(r.promo)+'">'+esc(r.promo)+'</td><td>'+esc(r.brand)+'</td><td class="tc" title="'+esc(r.dealer)+'">'+esc(dlab(r.dealer))+'</td></tr>'}).join("")+'</tbody></table></div>';
   if(f.length>lim)h+='<button class="txmore" id="txMore">Tampilkan semua ('+f.length+' transaksi)</button>'}
- el.innerHTML=h}
+ var tb=el.querySelector("#txTbl");if(tb._h!==h){var w=tb.querySelector(".tw"),sl=w?w.scrollLeft:0;tb.innerHTML=h;tb._h=h;var w2=tb.querySelector(".tw");if(w2)w2.scrollLeft=sl}}
 (function(){var ab=document.getElementById("aBody");ab.addEventListener("change",function(e){var t=e.target;if(t.id==="txPromo"||t.id==="txType"){TX[t.id==="txPromo"?"promo":"type"]=t.value;TX.all=false;txRender(TX.rs,TX.cro,TX.mon)}else if(t.id==="txSort"){TX.sort=t.value;txRender(TX.rs,TX.cro,TX.mon)}});ab.addEventListener("click",function(e){if(e.target.id==="txMore"){TX.all=true;txRender(TX.rs,TX.cro,TX.mon)}})})();
 (function(){var ab=document.getElementById("aBody");function hl(e,on){var t=e.target.closest&&e.target.closest("[data-i]");if(!t)return;var p=t.closest(".pie");if(!p)return;var i=t.getAttribute("data-i");p.classList.toggle("hv",on);p.querySelectorAll("[data-i]").forEach(function(x){x.classList.toggle("hl",on&&x.getAttribute("data-i")===i)})}
 ab.addEventListener("mouseover",function(e){hl(e,true)});ab.addEventListener("mouseout",function(e){hl(e,false)});

@@ -660,7 +660,7 @@ function anaRender(){
  +'</div>'
  +INS.prog
  +sec("Komposisi Booking","Diagram lingkaran · berdasarkan jumlah booking · arahkan kursor ke irisan/legenda",'<div class="cgrid">'+pc("📦 Type Barang",m.typ,8)+pc("🏷️ Promo yang Dipakai",m.pro,6)+pc("🗂️ Kategori Barang",m.cat,6)+pc("🏭 Brand",m.br,6)+'</div>')
- +sec("Transaksi per Kategori","Pilih kategori untuk melihat daftar booking",'<div class="card pd" id="txPanel"></div>')
+ +sec("Transaksi per Promo &amp; Type Barang","Filter berdasarkan promo dan type barang untuk melihat daftar booking",'<div class="card pd" id="txPanel"></div>')
  +sec("Mobilitas Dealer","Sebaran booking &amp; produktivitas harian",'<div class="card pd"><div class="mob"><div><h4>Booking per dealer</h4>'+pie(m.dl,m.n,8,dlab)
   +(pm?'<h4 style="margin-top:14px">Dibanding '+esc(PL)+'</h4><div class="hint" style="padding:0">Dealer baru: '+(newD.length?nm(newD):"tidak ada")+'<br>Tidak ada booking lagi: '+(lostD.length?nm(lostD):"tidak ada")+'</div>':'')+'</div>'
   +'<div><h4>Kalender produktivitas · '+esc(mlabel(mon))+'</h4><div class="cal">'+cal.html+'</div>'
@@ -683,24 +683,28 @@ function anaLoad(){var S=CONFIG.sales,st=document.getElementById("aStat");
 function anaOpen(){if(!SLOADED)anaLoad();else anaRender()}
 document.getElementById("aCro").onchange=anaRender;document.getElementById("aMon").onchange=anaRender;document.getElementById("aReload").onclick=anaLoad;
 /* ===== Panel transaksi per kategori ===== */
-var TX={cat:"*",sort:"new",all:false,rs:[],cro:"*",mon:""};
+var TX={promo:"*",type:"*",sort:"new",all:false,rs:[],cro:"*",mon:""};
 function txm(n){return(CONFIG.prefix||"Rp ")+Math.round(n).toLocaleString("id-ID")}
+function txCnt(rs,key){var c={};rs.forEach(function(r){c[r[key]]=(c[r[key]]||0)+1});return c}
+function txOpts(cnt,sel,allLabel,total){var ks=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?-1:1)});if(sel!=="*"&&!cnt[sel])ks.push(sel);
+ return'<option value="*">'+allLabel+' ('+total+')</option>'+ks.map(function(k){return'<option value="'+esc(k)+'"'+(k===sel?" selected":"")+'>'+esc(k)+' ('+(cnt[k]||0)+')</option>'}).join("")}
 function txRender(rs,cro,mon){var el=document.getElementById("txPanel");if(!el)return;TX.rs=rs;TX.cro=cro;TX.mon=mon;
- var cs={};rs.forEach(function(r){cs[r.cat]=(cs[r.cat]||0)+1});var ks=Object.keys(cs).sort(function(a,b){return cs[b]-cs[a]||(a<b?-1:1)});
- if(TX.cat!=="*"&&!cs[TX.cat])TX.cat="*";
- var f=rs.filter(function(r){return TX.cat==="*"||r.cat===TX.cat});
+ var allP=txCnt(rs,"promo"),allT=txCnt(rs,"type");if(TX.promo!=="*"&&!allP[TX.promo])TX.promo="*";if(TX.type!=="*"&&!allT[TX.type])TX.type="*";
+ var byT=rs.filter(function(r){return TX.type==="*"||r.type===TX.type}),byP=rs.filter(function(r){return TX.promo==="*"||r.promo===TX.promo});
+ var f=rs.filter(function(r){return(TX.promo==="*"||r.promo===TX.promo)&&(TX.type==="*"||r.type===TX.type)});
  f.sort(function(a,b){if(TX.sort==="ntf")return b.ntf-a.ntf;if(TX.sort==="old")return a.date<b.date?-1:a.date>b.date?1:0;return a.date<b.date?1:a.date>b.date?-1:0});
  var tn=0,nw=0,ro=0;f.forEach(function(r){tn+=r.ntf;if(r.st==="NEW")nw++;else if(r.st==="RO")ro++});
- var lim=TX.all?f.length:Math.min(f.length,50),showC=cro==="*",h='<div class="txbar"><label>Kategori<select id="txCat" aria-label="Pilih kategori barang"><option value="*">Semua kategori ('+rs.length+')</option>'
-  +ks.map(function(k){return'<option value="'+esc(k)+'"'+(k===TX.cat?" selected":"")+'>'+esc(k)+' ('+cs[k]+')</option>'}).join("")+'</select></label>'
+ var lim=TX.all?f.length:Math.min(f.length,50),showC=cro==="*";
+ var h='<div class="txbar"><label>Promo<select id="txPromo" aria-label="Filter promo">'+txOpts(txCnt(byT,"promo"),TX.promo,"Semua promo",byT.length)+'</select></label>'
+  +'<label>Type Barang<select id="txType" aria-label="Filter type barang">'+txOpts(txCnt(byP,"type"),TX.type,"Semua type",byP.length)+'</select></label>'
   +'<label>Urutkan<select id="txSort" aria-label="Urutkan transaksi"><option value="new"'+(TX.sort==="new"?" selected":"")+'>Terbaru</option><option value="old"'+(TX.sort==="old"?" selected":"")+'>Terlama</option><option value="ntf"'+(TX.sort==="ntf"?" selected":"")+'>NTF tertinggi</option></select></label></div>';
  h+='<div class="txsum"><span><b>'+f.length+'</b> booking</span><span>NTF <b>'+txm(tn)+'</b></span><span>Rata-rata <b>'+txm(f.length?tn/f.length:0)+'</b></span><span>NEW <b>'+nw+'</b> · RO <b>'+ro+'</b></span><span><b>'+Math.round(rs.length?f.length/rs.length*100:0)+'%</b> dari total booking</span></div>';
  if(!f.length)h+='<div class="hint" style="padding:6px 0">Belum ada transaksi.</div>';
- else{var sc=TX.cat==="*";h+='<div class="tw"><table><thead><tr><th>Tanggal</th>'+(showC?'<th>CRO</th>':'')+'<th>No Kontrak</th><th>Customer</th><th>Status</th><th class="r">NTF</th>'+(sc?'<th>Kategori</th>':'')+'<th>Type</th><th>Brand</th><th>Dealer</th><th>Promo</th></tr></thead><tbody>'
-  +f.slice(0,lim).map(function(r){return'<tr><td>'+esc(r.date.slice(8)+"/"+r.date.slice(5,7))+'</td>'+(showC?'<td>'+esc(r.cro)+'</td>':'')+'<td>'+esc(r.k||"-")+'</td><td class="tc" title="'+esc(r.cust)+'">'+esc(r.cust||"-")+'</td><td><span class="stp '+(r.st==="NEW"?"nw":"ro")+'">'+esc(r.st||"-")+'</span></td><td class="r"><b>'+txm(r.ntf)+'</b></td>'+(sc?'<td>'+esc(r.cat)+'</td>':'')+'<td>'+esc(r.type)+'</td><td>'+esc(r.brand)+'</td><td class="tc" title="'+esc(r.dealer)+'">'+esc(dlab(r.dealer))+'</td><td class="tc" title="'+esc(r.promo)+'">'+esc(r.promo)+'</td></tr>'}).join("")+'</tbody></table></div>';
+ else{h+='<div class="tw"><table><thead><tr><th>Tanggal</th>'+(showC?'<th>CRO</th>':'')+'<th>No Kontrak</th><th>Customer</th><th>Status</th><th class="r">NTF</th><th>Type Barang</th><th>Promo</th><th>Brand</th><th>Dealer</th></tr></thead><tbody>'
+  +f.slice(0,lim).map(function(r){return'<tr><td>'+esc(r.date.slice(8)+"/"+r.date.slice(5,7))+'</td>'+(showC?'<td>'+esc(r.cro)+'</td>':'')+'<td>'+esc(r.k||"-")+'</td><td class="tc" title="'+esc(r.cust)+'">'+esc(r.cust||"-")+'</td><td><span class="stp '+(r.st==="NEW"?"nw":"ro")+'">'+esc(r.st||"-")+'</span></td><td class="r"><b>'+txm(r.ntf)+'</b></td><td>'+esc(r.type)+'</td><td class="tc" title="'+esc(r.promo)+'">'+esc(r.promo)+'</td><td>'+esc(r.brand)+'</td><td class="tc" title="'+esc(r.dealer)+'">'+esc(dlab(r.dealer))+'</td></tr>'}).join("")+'</tbody></table></div>';
   if(f.length>lim)h+='<button class="txmore" id="txMore">Tampilkan semua ('+f.length+' transaksi)</button>'}
  el.innerHTML=h}
-(function(){var ab=document.getElementById("aBody");ab.addEventListener("change",function(e){var t=e.target;if(t.id==="txCat"){TX.cat=t.value;TX.all=false;txRender(TX.rs,TX.cro,TX.mon)}else if(t.id==="txSort"){TX.sort=t.value;txRender(TX.rs,TX.cro,TX.mon)}});ab.addEventListener("click",function(e){if(e.target.id==="txMore"){TX.all=true;txRender(TX.rs,TX.cro,TX.mon)}})})();
+(function(){var ab=document.getElementById("aBody");ab.addEventListener("change",function(e){var t=e.target;if(t.id==="txPromo"||t.id==="txType"){TX[t.id==="txPromo"?"promo":"type"]=t.value;TX.all=false;txRender(TX.rs,TX.cro,TX.mon)}else if(t.id==="txSort"){TX.sort=t.value;txRender(TX.rs,TX.cro,TX.mon)}});ab.addEventListener("click",function(e){if(e.target.id==="txMore"){TX.all=true;txRender(TX.rs,TX.cro,TX.mon)}})})();
 (function(){var ab=document.getElementById("aBody");function hl(e,on){var t=e.target.closest&&e.target.closest("[data-i]");if(!t)return;var p=t.closest(".pie");if(!p)return;var i=t.getAttribute("data-i");p.classList.toggle("hv",on);p.querySelectorAll("[data-i]").forEach(function(x){x.classList.toggle("hl",on&&x.getAttribute("data-i")===i)})}
 ab.addEventListener("mouseover",function(e){hl(e,true)});ab.addEventListener("mouseout",function(e){hl(e,false)});
 ab.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-i]");if(!t)return;var p=t.closest(".pie");if(!p)return;var was=t.classList.contains("hl")&&p.classList.contains("hv");hl(e,!was)})})();

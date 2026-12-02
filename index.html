@@ -619,9 +619,9 @@ function anaRender(){
 function anaLoad(){var S=CONFIG.sales,st=document.getElementById("aStat");
  if(!S||!S.sheetId||!salesTabs().length){document.getElementById("aBody").innerHTML='<div class="card" style="padding:18px">Isi <code>sales</code> di CRO_CONFIG (sheetId dan tabs).</div>';return Promise.resolve()}
  st.textContent="Memuat…";SERR=[];
- return Promise.all(salesTabs().map(function(tab){var u=(S.tabUrls&&S.tabUrls[tab])||"https://docs.google.com/spreadsheets/d/"+S.sheetId+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent(tab);
+ return Promise.all(salesTabs().map(function(tab){var u=(S.tabUrls&&S.tabUrls[tab])||"https://docs.google.com/spreadsheets/d/"+S.sheetId+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent(tab);
   function ld(x){return fetch(x,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(t){return parseSales(t,tab)})}
-  return ld(u).catch(function(e){if(/kolom Tanggal/.test(e.message)&&u.indexOf("gviz")>-1)return ld(u+"&headers=0");throw e}).catch(function(e){SERR.push(tab+": "+e.message);return[]})}))
+  return ld(u).catch(function(e){if(/kolom Tanggal/.test(e.message)&&u.indexOf("gviz")>-1&&u.indexOf("headers=1")<0)return ld(u+"&headers=1");throw e}).catch(function(e){SERR.push(tab+": "+e.message);return[]})}))
  .then(function(a){var seen={};SA=[];SDUP=0;[].concat.apply([],a).forEach(function(r){var k=r.cro+"|"+(r.k||r.cust+r.ntf+r.brand);if(seen[k]){SDUP++;return}seen[k]=1;SA.push(r)});
   SLOADED=true;anaSel();anaRender();
   st.textContent=SERR.length?"⚠️ Gagal: "+SERR.join("; ")+" (pastikan sheet dibagikan ke 'siapa saja yang memiliki link')":"✅ "+SA.length+" booking dari "+salesTabs().length+" CRO dimuat"})}

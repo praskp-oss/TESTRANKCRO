@@ -41,6 +41,8 @@ svg{display:block;width:100%;height:auto}
 button{font:600 13px var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
 button:hover{border-color:var(--acc)}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .panel h2{margin:0;padding:14px 16px 6px;font-size:17px}
+@media (min-width:861px){.grid>.panel{contain:size;display:flex;flex-direction:column;min-height:0}.grid>.panel .lbs{flex:1;min-height:0;overflow-y:auto;margin:6px 12px 14px}.grid>.panel .lb{margin:0}}
+@media (max-width:860px){.lbs{margin:0}}
 .lb{position:relative;margin:6px 12px 14px}
 .row{position:absolute;left:0;right:0;height:70px;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;transition:transform .8s cubic-bezier(.2,.9,.2,1),background .3s}
 .row:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
@@ -179,7 +181,7 @@ select{font:600 13px var(--font);background:var(--card);color:var(--ink);border:
   </div>
   
  </div>
- <div class="card panel"><h2>🏆 Papan Peringkat Harian</h2><div class="lb" id="lb"></div></div>
+ <div class="card panel"><h2>🏆 Papan Peringkat Harian</h2><div class="lbs" id="lbs"><div class="lb" id="lb"></div></div></div>
 </div>
 </div>
 <div class="ana" id="vAna" hidden>
@@ -232,7 +234,7 @@ function ensure(d){
   r.innerHTML='<span class="rk"></span><span class="av"></span><div class="mid"><div class="nm"></div><div class="vl"></div><div class="bar"><i></i></div></div><div class="pc"></div>';
   lb.appendChild(r);rows[d.id]=r}
 }
-function update(){buildObst();ROW=CMPL?92:76;
+function update(){buildObst();ROW=CMPL?92:76;var _lbs=document.getElementById("lbs"),_n=Math.max(data.length,1),_av=_lbs?_lbs.clientHeight:0;if(_av>0&&window.matchMedia("(min-width:861px)").matches)ROW=Math.max(CMPL?92:64,Math.min(CMPL?100:96,Math.floor(_av/_n)));
  var ids={};data.forEach(function(d){ids[d.id]=1;ensure(d)});
  Object.keys(cl).forEach(function(k){if(!ids[k]){cl[k].g.remove();cl[k].rope.remove();cl[k].gh.remove();delete cl[k]}});
  Object.keys(rows).forEach(function(k){if(!ids[k]){rows[k].remove();delete rows[k]}});
@@ -245,7 +247,7 @@ function update(){buildObst();ROW=CMPL?92:76;
   if(d.prev){var pc=pct(d.prev),cc=col(d);c.gf=Math.min(1,pc/100);c.gh.querySelector("line").setAttribute("stroke",cc);c.gh.querySelector("path").setAttribute("fill",cc);c.gh.querySelector("text").textContent=CMPL.split(" ")[0];c.gh.querySelector("title").textContent=CMPL+": "+Math.round(pc)+"% (realisasi "+fmt(d.prev.actual)+")"}else c.gf=-1;
   c.q(".bd").textContent=i==0?"👑":(done?"💰":"");
   if(done&&prevDone[d.id]===false)newly=true;prevDone[d.id]=done;
-  r.style.height=(CMPL?86:70)+"px";r.style.transform="translateY("+(i*ROW)+"px)";
+  r.style.height=(ROW-6)+"px";r.style.transform="translateY("+(i*ROW)+"px)";
   r.querySelector(".rk").textContent=i<3?["🥇","🥈","🥉"][i]:(i+1);
   r.querySelector(".av").style.backgroundImage='url("'+ph+'")';
   r.querySelector(".nm").textContent=d.name||"(tanpa nama)";
@@ -532,13 +534,13 @@ function anaSim(S){if(!S)return;var rB=document.getElementById("rB"),rS=document
  rB.oninput=up;rS.oninput=up;up()}
 var TXC="*";
 function anaTx(rs,m,all){var sel=document.getElementById("txCat"),bd=document.getElementById("txBody");if(!sel)return;
- var cats=Object.keys(m.cat).sort(function(a,b){return m.cat[b].n-m.cat[a].n});if(TXC!=="*"&&cats.indexOf(TXC)<0)TXC="*";
- sel.innerHTML='<option value="*">Semua kategori ('+rs.length+')</option>'+cats.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+' ('+m.cat[c].n+')</option>'}).join("");sel.value=TXC;
- function draw(){var l=rs.filter(function(r){return TXC==="*"||r.cat===TXC}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}),t=0;
+ var cats=Object.keys(m.pro).sort(function(a,b){return m.pro[b].n-m.pro[a].n});if(TXC!=="*"&&cats.indexOf(TXC)<0)TXC="*";
+ sel.innerHTML='<option value="*">Semua promo ('+rs.length+')</option>'+cats.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+' ('+m.pro[c].n+')</option>'}).join("");sel.value=TXC;
+ function draw(){var l=rs.filter(function(r){return TXC==="*"||r.promo===TXC}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}),t=0;
   l.forEach(function(r){t+=r.ntf});
   function d(x){var p=x.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
-  bd.innerHTML='<div class="txw"><table class="tx"><thead><tr><th>Tanggal</th>'+(all?'<th>CRO</th>':'')+'<th>No Kontrak</th><th>Customer</th><th>Status</th><th>Kategori</th><th>Brand</th><th>Dealer</th><th class="r">NTF</th></tr></thead><tbody>'
-  +l.map(function(r){return'<tr><td>'+d(r.date)+'</td>'+(all?'<td>'+esc(r.cro)+'</td>':'')+'<td>'+esc(r.k)+'</td><td>'+esc(r.cust)+'</td><td><span class="stt '+(r.st==="NEW"?"nw":"ro")+'">'+esc(r.st)+'</span></td><td>'+esc(r.cat)+'</td><td>'+esc(r.brand)+'</td><td>'+esc(r.dealer)+'</td><td class="r">'+fmt(r.ntf)+'</td></tr>'}).join("")
+  bd.innerHTML='<div class="txw"><table class="tx"><thead><tr><th>Tanggal</th>'+(all?'<th>CRO</th>':'')+'<th>No Kontrak</th><th>Customer</th><th>Status</th><th>Promo</th><th>Kategori</th><th>Brand</th><th>Dealer</th><th class="r">NTF</th></tr></thead><tbody>'
+  +l.map(function(r){return'<tr><td>'+d(r.date)+'</td>'+(all?'<td>'+esc(r.cro)+'</td>':'')+'<td>'+esc(r.k)+'</td><td>'+esc(r.cust)+'</td><td><span class="stt '+(r.st==="NEW"?"nw":"ro")+'">'+esc(r.st)+'</span></td><td>'+esc(r.promo)+'</td><td>'+esc(r.cat)+'</td><td>'+esc(r.brand)+'</td><td>'+esc(r.dealer)+'</td><td class="r">'+fmt(r.ntf)+'</td></tr>'}).join("")
   +'</tbody></table></div><div class="hint txf"><b>'+l.length+'</b> transaksi · Total NTF <b>'+fmt(t)+'</b></div>'}
  sel.onchange=function(){TXC=this.value;draw()};draw()}
 function anaRender(){
@@ -568,7 +570,7 @@ function anaRender(){
  +'<div class="card c6"><h3>🏷️ Brand</h3>'+cols(m.br,m.n,6)+'</div>'
  +'<div class="card c6"><h3>🛵 Booking per Dealer</h3>'+lolli(m.dl,m.n,8,dlab)
  +(pm?'<div class="hint dnote">Dibanding '+esc(PL)+' · Dealer baru: '+(newD.length?nm(newD):"tidak ada")+' · Tidak ada booking lagi: '+(lostD.length?nm(lostD):"tidak ada")+'</div>':'')+'</div>'
- +'<div class="card c12"><div class="txh"><h3>🧾 Daftar Transaksi per Kategori</h3><select id="txCat" aria-label="Pilih kategori"></select></div><div id="txBody"></div></div>'
+ +'<div class="card c12"><div class="txh"><h3>🧾 Daftar Transaksi per Promo</h3><select id="txCat" aria-label="Pilih promo"></select></div><div id="txBody"></div></div>'
  +'<div class="card c12"><h3>📅 Kalender Produktivitas · '+esc(mlabel(mon))+'</h3><div class="mob2"><div class="cal">'+cal.html+'</div>'
  +'<div class="side"><div class="lgd"><span><i style="background:color-mix(in srgb,#2a9d8f 35%,var(--card))"></i>Produktif (jumlah booking, titik = dealer)</span><span><i style="background:repeating-linear-gradient(135deg,#e5484d66 0 3px,transparent 3px 6px);border:1px dashed #e5484d"></i>Non-produktif</span><span><i style="background:var(--line)"></i>Minggu/libur</span></div>'
  +'<div class="hint" style="padding:0">Non-produktif: <b>'+cal.np+'</b> dari <b>'+cal.wk+'</b> hari kerja'+(cal.wk?' ('+Math.round(cal.np/cal.wk*100)+'%)':'')+(cal.best.n>=2?'. Jeda terpanjang '+cal.best.n+' hari (tgl '+cal.best.from+'–'+cal.best.to+')':'')+(cro==="*"?'. Mode Semua CRO: hari dianggap produktif jika ada booking dari CRO mana pun.':'.')+'</div></div></div></div></div>'

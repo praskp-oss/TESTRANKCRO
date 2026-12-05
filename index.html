@@ -416,18 +416,18 @@ function exportJpeg(btn){var old=btn.textContent;btn.disabled=true;btn.textConte
   g.fillStyle=PAL.bg;g.fillRect(0,0,W,H);
   tx(g,"🧗 Panjat Tebing CRO",50,70,"800 46px "+FF,PAL.ink);tx(g,document.getElementById("date").textContent,50,108,"500 24px "+FF,PAL.mute);
   var st=[["s1","CRO memanjat"],["s2","Rata-rata capaian"],["s3","Dapat uang"],["s4","Total target"],["s5",document.getElementById("s5l").textContent]],sx=50;
-  st.forEach(function(s){var v=document.getElementById(s[0]).textContent;rr(g,sx,124,280,38,10,PAL.card,PAL.line);tx(g,v,sx+14,152,"800 22px "+FF,PAL.ink,"left",150);tx(g,s[1],sx+266,152,"500 15px "+FF,PAL.mute,"right",110);sx+=296});
+  st.forEach(function(s){var v=document.getElementById(s[0]).textContent;rr(g,sx,124,280,38,10,PAL.card,PAL.line);tx(g,v,sx+12,152,"800 20px "+FF,PAL.ink,"left",125);tx(g,s[1],sx+270,152,"500 14px "+FF,PAL.mute,"right",135);sx+=296});
   if(im)g.drawImage(im,0,H0,W,HS);
   var y=H0+HS+20;tx(g,"🏆 Papan Peringkat Harian",50,y+34,"800 32px "+FF,PAL.ink);y+=56;
-  rk.forEach(function(d,i){var p=pct(d),done=p>=100,col=done?"#2a9d8f":PAL.acc;rr(g,40,y,W-80,RH-10,14,PAL.card,PAL.line);
+  rk.forEach(function(d,i){var p=pct(d),done=p>=100,bc=done?"#2a9d8f":PAL.acc;rr(g,40,y,W-80,RH-10,14,PAL.card,PAL.line);
    tx(g,i<3?["🥇","🥈","🥉"][i]:String(i+1),85,y+52,"800 34px "+FF,PAL.ink,"center");
    g.save();g.beginPath();g.arc(165,y+39,31,0,7);g.closePath();g.clip();if(pim[d.id])g.drawImage(pim[d.id],134,y+8,62,62);else{g.fillStyle=col(d);g.fillRect(134,y+8,62,62)}g.restore();g.beginPath();g.arc(165,y+39,31,0,7);g.strokeStyle=col(d);g.lineWidth=4;g.stroke();
    tx(g,d.name||"(tanpa nama)",215,y+36,"700 26px "+FF,PAL.ink,"left",470);
    tx(g,"Realisasi "+fmt(d.actual)+"  ·  Target "+fmt(d.target),215,y+64,"500 18px "+FF,PAL.mute,"left",480);
-   rr(g,740,y+30,620,16,8,PAL.line);rr(g,740,y+30,Math.max(16,620*Math.min(100,p)/100),16,8,col);
-   tx(g,Math.round(p)+"%",1500,y+50,"800 34px "+FF,col,"right");y+=RH});
+   rr(g,740,y+30,620,16,8,PAL.line);rr(g,740,y+30,Math.max(16,620*Math.min(100,p)/100),16,8,bc);
+   tx(g,Math.round(p)+"%",1500,y+50,"800 34px "+FF,bc,"right");y+=RH});
   tx(g,"Dibuat "+stamp(),W-40,H-14,"500 14px "+FF,PAL.mute,"right");
-  c.toBlob(function(b){dl(b,"tebing-ranking-"+stamp()+".jpg");btn.disabled=false;btn.textContent=old},"image/jpeg",.92)})}
+  c.toBlob(function(b){dl(b,"tebing-ranking-"+stamp()+".jpg");btn.disabled=false;btn.textContent=old},"image/jpeg",.92)}).catch(function(e){btn.disabled=false;btn.textContent=old;alert("Gagal membuat JPEG: "+e.message)})}
 function mkPdf(imgs,w,h){var parts=[],len=0,offs=[],N=imgs.length;
  function wr(x){var b=typeof x==="string"?new TextEncoder().encode(x):x;parts.push(b);len+=b.length}
  function ob(n,fn){offs[n]=len;wr(n+" 0 obj\n");fn();wr("\nendobj\n")}
